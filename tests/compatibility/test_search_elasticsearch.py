@@ -64,6 +64,7 @@ def test_real_native_es_equivalence_pit_and_tombstone(real_search, cipher):
         dict(base, id=ids[0], node_name=None, message="😀" * 8192),
         # REV-54: the first is unnamed (named by key_field), the second named.
         # REV-55: the first predates providers, the second came from Grafana.
+        # REV-85: the first predates environments (production), the second is stage.
         dict(
             base,
             id=ids[1],
@@ -72,6 +73,7 @@ def test_real_native_es_equivalence_pit_and_tombstone(real_search, cipher):
             name="Disk full",
             provider="grafana",
             alert_rule_url="https://grafana.example.org/alerting/grafana/disk/view",
+            environment="stage",
         ),
     ]
     items = [Projection(tenant, i + 1, ids[i], 1, snapshots[i]) for i in range(2)]
@@ -107,6 +109,10 @@ def test_real_native_es_equivalence_pit_and_tombstone(real_search, cipher):
         "provider == null",
         'alert_rule_url.startsWith("https://grafana.")',
         "alert_rule_url == null",
+        'environment == "production"',
+        'environment == "stage"',
+        'environment != "production"',
+        'environment in ["stage", "test"]',
     ]
     for source in expressions:
         expr = compile_expression(source)
