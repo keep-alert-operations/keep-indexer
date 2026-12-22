@@ -6,7 +6,7 @@ See [system design](https://github.com/keep-alert-operations/keep-design), [work
 
 ## Development
 
-Use Python 3.13, Poetry 2.3.1 and the committed `poetry.lock`. Configure Git authentication for the
+Use Python 3.13, Poetry 2.3 (2.3.1 or newer) and the committed `poetry.lock`. Configure Git authentication for the
 private organization repositories before resolving internal dependencies.
 
 ```powershell
@@ -128,12 +128,14 @@ Supply the regular indexer `Settings` environment, including:
 | `KEEP_ELASTICSEARCH_URL` | HTTPS root origin, without user information, path prefix, query or fragment. |
 | `KEEP_ELASTICSEARCH_INDEX` | Exact serving alias from the binding below. |
 | `KEEP_ELASTICSEARCH_API_KEY` | Target-scoped credential, if required by supplied Elasticsearch. |
-| `KEEP_ELASTICSEARCH_CA_FILE` | Mounted private CA bundle when the target uses a private issuer. TLS verification remains enabled. |
+| `KEEP_ELASTICSEARCH_USERNAME` / `KEEP_ELASTICSEARCH_PASSWORD` | Sign-in used instead of the API key, supplied together (REV-89). |
+| `KEEP_ELASTICSEARCH_CA_FILE` | Mounted private CA bundle when the target uses a private issuer. |
+| `KEEP_ELASTICSEARCH_VERIFY_CERTS` | Default `true`. `false` turns TLS verification off and refuses the CA file and client certificate (REV-89). Prefer the CA file. |
 | `KEEP_ELASTICSEARCH_CLIENT_CERT` / `KEEP_ELASTICSEARCH_CLIENT_KEY` | Existing optional mutual-TLS settings, supplied together. |
 | `KEEP_CLOCK_HEALTH_FILE` / `KEEP_DATABASE_CLOCK_HEALTH_FILE` | Both owner-published clock evidence files, using the ordinary runtime format. They must remain fresh through final activation. |
 
 Clock evidence is checked by the existing clock validator: synchronized `true`,
-finite offset within one second, and `measured_at` no more than 60 seconds old.
+finite offset within one second, and `measured_at` no more than 120 seconds old.
 Provide refreshed observations; do not turn an old observation into fresh evidence
 by replacing its timestamp.
 

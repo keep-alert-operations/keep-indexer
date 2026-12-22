@@ -113,10 +113,11 @@ def test_requires_supported_explicit_index_settings(config, binding, options):
 
 
 def test_stale_clock_is_not_an_integration_success_flag(config, binding):
+    """Requirements: REV-89; Kafka alert pipeline 5 (evidence at most 120 seconds old)."""
     config.clock_health_file.write_text(
         json.dumps(
             {
-                "measured_at": (datetime.now(UTC) - timedelta(seconds=61)).isoformat(),
+                "measured_at": (datetime.now(UTC) - timedelta(seconds=121)).isoformat(),
                 "synchronized": True,
                 "offset_seconds": 0,
             }
